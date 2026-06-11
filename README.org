@@ -42,7 +42,7 @@ This package is built upon a foundation of existing Emacs tools:
 - [[https://github.com/haskell/haskell-mode][haskell-mode]]: Base Haskell support for Emacs.
 - [[https://github.com/superguaricho/haskell-live][haskell-live]]: Advanced interactive Haskell process management.
 - [[https://elpa.gnu.org/packages/osc.html][osc]]: Open Sound Control protocol Emacs library.
-- [[https://github.com/supercollider/sclang-mode][sclang]]: Official SuperCollider mode for Emacs.
+- [[https://github.com/emacsmirror/sclang][sclang]]: Official SuperCollider mode for Emacs.
 
 
   To install SuperDirt you need to have SuperCollider (sclang) and to install TidalCycles you will need cabal installed.
@@ -66,18 +66,18 @@ The sclang Emacs package can be installed wirh the use-package macro:
 
 #+begin_src elisp
 (use-package sclang-mode
-   :vc (:url "https://github.com/supercollider/sclang-mode")
+   :vc (:url "https://github.com/emacsmirror/sclang")
    :ensure t)
 #+end_src
 
 or you can git it and include the path to load-path list:
 
-git clone https://github.com/supercollider/sclang-mode path/where/will/be/sclang-mode
+git clone https://github.com/emacsmirror/sclang /path/where/will/be/sclang-mode
 
 In your Emacs init file:
 
 #+begin_src elisp
-(add-to-list 'load-path "path/where/is/sclang-mode")
+(add-to-list 'load-path "/path/where/is/sclang-mode")
 (require 'sclang)
 #+end_src
 

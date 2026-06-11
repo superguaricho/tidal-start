@@ -4,7 +4,7 @@
 ;; Description: TidalCycles startup (Synchronized)
 ;; Author: Numa Tortolero
 ;; created: vie ene 23 22:36:06 2026 (-0400)
-;; Version: 0.1.0
+;; Version: 0.1.1
 ;; Package-Requires: ((osc "0.4") (haskell-mode "17.5"))
 ;; url: https://github.com/superguaricho/tidal-start
 ;; keywords: (emacs supercollider superdirt osc)
