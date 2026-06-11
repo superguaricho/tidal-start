@@ -1,0 +1,156 @@
+
+#+TITLE: tidal-start: TidalCycles & sclang integration
+#+AUTHOR: Numa Tortolero
+#+DATE: 2026-04-20
+
+* Description
+~tidal-start~ is a specialized module designed to provide a synchronized environment for Live Coding with TidalCycles.
+
+This package focuses on *process orchestration* and *window management*, allowing you to boot your entire audio environment (SuperCollider + SuperDirt + TidalCycles REPL) while maintaining a clean and predictable layout.
+
+* Key Features
+
+** 1. Tidal Installation
+   You can install SuperDirt from Emacs doing a simple: ~M-x tidal-superdirt-install~ or ~M-x install-superdirt~
+
+   But, most important, you can install TidalCycles Haskell package locally; you only need: ~M-x tidal-install~
+
+   Emacs command downloads the current stable tidal version from hackage and installs it in ~~/.local/share/haskell/tidal-<version>~.
+   That is not only confortable: install TidlCycles using that command is not optional if you want use it throught this Emacs package.
+
+** 2. Synchronized Startup
+The module coordinates the boot sequence between SuperCollider and Haskell. It uses ~tidal-startup-hook~ to ensure TidalCycles only attempts to start once the SuperCollider library is fully indexed and ready.
+
+** 3. Send code using haskell-live funcions
+This Emacs packages uses [[https://github.com/superguaricho/haskell-live][haskell-live]] functions to send code from your current .hs or .tidal buffer to the Haskell REPL. So, you can do live coding with TidalCycles.
+
+** 4. Tiled Layout Management
+Incorporates a "Tiled Window Manager" approach within Emacs. When the REPL is ready, it automatically arranges your workspace into a 3-pane layout:
+- *Left*: Your Tidal music buffer (60% width).
+- *Top-Right*: The TidalCycles REPL.
+- *Bottom-Right*: The SuperCollider (sclang) post buffer.
+
+** 5. Session Linking
+Provides smart manual and automatic buffer-to-session linking  through haskell-mode. If the global context shifts during the asynchronous boot process, a single command (~C-c y~) reliably binds your music file to the active TidalCycles session without triggering unwanted default Haskell buffers.
+
+** 6. Experimental OSC communication
+The tidal-osc.el module is essential to a syncronized starting of sclang, SuperDirt and Tidal (Haskell REPL).
+It includes some functions to make simple sounds with SuperCollider from Emacs. See it as a first sound touch.
+
+* Dependencies
+This package is built upon a foundation of existing Emacs tools:
+- [[https://github.com/haskell/haskell-mode][haskell-mode]]: Base Haskell support for Emacs.
+- [[https://github.com/superguaricho/haskell-live][haskell-live]]: Advanced interactive Haskell process management.
+- [[https://elpa.gnu.org/packages/osc.html][osc]]: Open Sound Control protocol Emacs library.
+- [[https://github.com/supercollider/sclang-mode][sclang]]: Official SuperCollider mode for Emacs.
+
+
+  To install SuperDirt you need to have SuperCollider (sclang) and to install TidalCycles you will need cabal installed.
+
+* Installation
+Ensure that you have the dependencies. You can install hakell-mode and osc from melpa using the use-package macro:
+
+#+begin_src elisp
+(use-package osc :ensure t)
+
+(use-package haskell-mode :ensure t)
+#+end_src
+
+Or:
+
+- ~M-x package-install ENTER osc ENTER~
+
+- ~M-x package-install ENTER haskell-mode ENTER~
+
+The sclang Emacs package can be installed wirh the use-package macro:
+
+#+begin_src elisp
+(use-package sclang-mode
+   :vc (:url "https://github.com/supercollider/sclang-mode")
+   :ensure t)
+#+end_src
+
+or you can git it and include the path to load-path list:
+
+git clone https://github.com/supercollider/sclang-mode path/where/will/be/sclang-mode
+
+In your Emacs init file:
+
+#+begin_src elisp
+(add-to-list 'load-path "path/where/is/sclang-mode")
+(require 'sclang)
+#+end_src
+
+Finally, try the use-package macro to install tidal-start:
+
+#+begin_src elisp
+(use-package tidal-start
+  :ensure t
+  :vc (:url "https://github.com/superguaricho/tidal-start"))
+#+end_src
+
+or clone the repo:
+
+#+begin_src bash
+git clone https://github.com/superguaricho/tidal-start /path/to/tidal-start
+#+end_src
+
+Ensure this directory is in your ~load-path~ and require the module:
+
+#+begin_src elisp
+(add-to-list 'load-path "/path/to/tidal-start")
+(require 'tidal-start)
+#+end_src
+
+You can coustumize where will be installed your tidal package an the version that you want:
+
+#+begin_src elisp
+(use-package tidal-start
+  :ensure t
+  :vc (:url "https://github.com/superguaricho/tidal-start")
+  :custom
+  (tidal-start-haskell-dir "~/.local/share/haskell")
+  (tidal-start-version "1.10.1"))
+#+end_src
+
+or:
+(setq tidal-start-haskell-dir "~/.local/share/haskell")
+(setq tidal-start-version "1.10.1")
+
+* Usage
+** Commands
+- ~M-x tidal-start~ (~tidal-start-sclang~): Launches the full suite (SuperCollider + TidalCycles).
+- ~M-x tidal-run~ (~tidal-start-run~): Manually starts the Tidal REPL or links the current buffer to an existing one.
+- ~M-x kill-tidal~ (~tidal-start-kill~): Cleans up the environment, kills all processes, and restores a single-window layout.
+
+** Keybindings (haskell-mode)
+| Key       | Function                   | Description                               |
+|-----------+----------------------------+-------------------------------------------|
+| ~C-c C-y~ | ~tidal-start-sclang~       | Boot everything (SC + Tidal)              |
+| ~C-c y~   | ~tidal-start-run~          | Start REPL or link current buffer         |
+| ~C-c k~   | ~tidal-start-kill~         | Shutdown environment                      |
+| ~C-c C-3~ | ~tidal-start-layout-3~     | Force the elegant 3-pane layout           |
+
+
+** To send code from a .tidal or .hs file in the current buffer
+
+- Use the functions and key bindings of [[https://github.com/superguaricho/haskell-live][haskell-live]].
+| Key       | Function                           | Description                       |
+|-----------+------------------------------------+-----------------------------------|
+| ~C-c c~   | ~haskell-send-line~                | Send a line to Tidal              |
+| ~C-c g~   | ~haskell-send-line-advance~        | Send a line, go to next           |
+| ~C-c e~   | ~haskell-send-lines~               | Send a parraphe                   |
+| ~C-c C-e~ | ~haskell-send-lines-and-go~        | Send a parraphe, go to next       |
+| ~C-c b~   | ~haskell-send-block-by-lines~      | Send lines in a parraphe          |
+| ~C-c C-a~ | ~haskell-interactive-mode-clear~   | Clear the REPL buffer             |
+| ~C-c C-~  | ~haskell-send-word-at-point~       | Send word where is the point      |
+| ~C-c *~   | ~haskell-send-main~                | Send main function                |
+| ~C-c !~   | ~haskell-toggle-show-presentation~ | Toggle between pres. and repl (*) |
+
+(*) By default, you get visual output (errors, IO strings...) in the REPL buffer or in the mini buffer. When the output is big, this is not grateful. So, you can toggle between the REPL and haskell-presentation buffers. When you select the haskell-log buffer, the output will be displayed in it, you got a better visual of the information but the control will be passed to this buffer.
+
+* Technical Note on Global Variables
+This package acknowledges the volatile nature of global state in Emacs during asynchronous operations. It is designed to prioritize manual buffer assignment via ~C-c y~ when automatic context detection fails due to window focus shifts during startup. This ensures you always have stable communication between your code and the audio engine.
+
+* License
+GPL v3 or later.
